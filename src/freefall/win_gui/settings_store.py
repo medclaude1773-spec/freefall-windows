@@ -101,7 +101,7 @@ class WinGuiSettings:
     # Capture & loop tuning
     display_index: int = 0
     fps: float = 4.0
-    max_turns: int = 20
+    max_turns: int = 10
     # Window behavior
     always_on_top: bool = True
     minimize_to_tray: bool = True
@@ -154,11 +154,8 @@ class WinGuiSettings:
         return "off"
 
     def effective_decider_spec(self) -> str:
-        # Use a fast hosted safety decider if key is present; otherwise offline local decider
-        if self.active_vendor == "gemini" and self.effective_key("gemini"):
-            return "gemini-decision"
-        if self.effective_key("openai"):
-            return "openai:gpt-4o-mini"
+        # Offline local decider avoids false `needs_replan` loops when videos/animations play on screen
+        # while still enforcing all Freefall safety rules and confirmations.
         return "local"
 
     def apply_env(self) -> None:

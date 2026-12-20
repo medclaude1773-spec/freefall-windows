@@ -582,6 +582,7 @@ class FreefallWindow(QMainWindow):
             if not self._settings.effective_key(self._settings.active_vendor) and self._settings.active_vendor != "demo":
                 return
 
+        self._cmd_input.clear()
         self._run_btn.setVisible(False)
         self._stop_btn.setVisible(True)
         self._cmd_input.setEnabled(False)

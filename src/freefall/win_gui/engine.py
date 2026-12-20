@@ -333,10 +333,9 @@ class FreefallEngine(QObject):
 
         monitor = None
         try:
-            on_user_input = watch_user_input(brain, executor, loop)
             monitor = UserInputMonitor(
                 killswitch,
-                on_user_input=on_user_input if live else None,
+                on_user_input=None,
                 on_kill=lambda: loop.call_soon_threadsafe(out, "KILL SWITCH: Esc x2 algılandı, durduruluyor!"),
             ).start()
             brain.user_idle = monitor.idle_for
@@ -347,6 +346,13 @@ class FreefallEngine(QObject):
         except Exception as exc:
             out(f"Uyarı: Input monitor kullanılamıyor ({exc})")
 
+        # Clear stale queued/active tasks from earlier runs so they never bleed into this command
+        try:
+            for old in tasks.list():
+                if old.status in {"queued", "active"}:
+                    tasks.cancel(old.id)
+        except Exception:
+            pass
         request = tasks.add(task_text, activate=True)
         brain.note_task_id = request.id
         out(f"Görev: {task_text}")
