@@ -360,6 +360,29 @@ class FreefallEngine(QObject):
 
         try:
             result = await brain.run(task_text)
+            # Auto-fallback across Gemini free-tier models on 429 quota / 503 high demand
+            if (
+                settings.active_vendor == "gemini"
+                and result.status == "error"
+                and result.commands == 0
+                and any(k in (result.error or "").lower() for k in ("429", "quota", "503", "high demand"))
+            ):
+                fallbacks = [
+                    "gemini:gemini-3-flash-preview",
+                    "gemini:gemini-3.1-flash-lite",
+                    "gemini:gemini-3.8-flash",
+                    "gemini:gemini-4-helium",
+                ]
+                for fb in fallbacks:
+                    if fb == cfg.provider or killswitch.stopped:
+                        continue
+                    out(f"Kota/yoğunluk nedeniyle otomatik yedek modele geçiliyor: {fb}")
+                    brain.provider = get_provider(fb, cfg)
+                    result = await brain.run(task_text)
+                    if result.status != "error" or not any(
+                        k in (result.error or "").lower() for k in ("429", "quota", "503", "high demand")
+                    ):
+                        break
             if result.status == "done" and (rec := tasks.get(request.id)) and rec.status != "done":
                 tasks.done(request.id)
         finally:
