@@ -92,7 +92,7 @@ class WinGuiSettings:
         }
     )
     # Execution mode: False = dry-run (safe preview), True = live mouse/keyboard control
-    live_mode: bool = False
+    live_mode: bool = True
     confirmations: bool = True
     # Voice & STT
     stt_spec: str = "auto"

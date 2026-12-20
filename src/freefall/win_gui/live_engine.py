@@ -116,12 +116,12 @@ class _WinLiveSession:
                 continue
 
             try:
-                res = await asyncio.to_thread(self.executor.execute, parsed, frame)
-                if res.ok:
+                res = await self.executor.execute(parsed, frame)
+                if res.error is None:
                     self._on_log(f"{self.clock.now():6.2f}s", "action", f"  ✓ {raw}")
                     results.append(f"{raw} (ok)")
                 else:
-                    msg = f"{raw} (error: {res.error or 'başarısız'})"
+                    msg = f"{raw} (error: {res.error})"
                     self._on_log(f"{self.clock.now():6.2f}s", "error", f"  {msg}")
                     results.append(msg)
             except Exception as exc:
